@@ -18,6 +18,9 @@
                 </span>
                 <span class="meta-info">{{ tournament.players.count }} players</span>
                 <span class="meta-info">Double Elimination</span>
+                <a href="{% url 'tournament_overlay' tournament.id %}" target="_blank" class="btn btn-sm btn-secondary" style="margin-left: 1rem;">
+                    📺 Abrir Overlay de Stream
+                </a>
             </div>
         </div>
         {% if champion %}
@@ -86,9 +89,17 @@
                         </div>
 
                         {% if match.status == 'ready' %}
-                        <button class="btn btn-accent btn-report" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
-                            Informar Placar
-                        </button>
+                        <div class="match-actions" style="display: flex; gap: 0.5rem; margin-top: 0.5rem;">
+                            <button class="btn btn-accent btn-report" style="flex: 1;" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
+                                Informar Placar
+                            </button>
+                            <button class="btn btn-primary btn-sm" title="Transmitir na Live" onclick="setStreamMatch({{ match.id }})">
+                                📡
+                            </button>
+                            <button class="btn btn-secondary btn-sm" title="Inverter Lado na Stream" onclick="toggleStreamInvert()">
+                                ⇄
+                            </button>
+                        </div>
                         {% endif %}
                     </div>
                     {% endfor %}
@@ -197,9 +208,17 @@
                     </div>
 
                     {% if match.status == 'ready' %}
-                    <button class="btn btn-primary btn-lg btn-report-gf" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
-                        ⚔️ Reportar Placar da Grande Final
-                    </button>
+                    <div class="gf-actions" style="display: flex; gap: 0.5rem; margin-top: 1.5rem;">
+                        <button class="btn btn-primary btn-lg btn-report-gf" style="flex: 1;" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
+                            ⚔️ Reportar Placar da Grande Final
+                        </button>
+                        <button class="btn btn-secondary btn-lg" title="Transmitir na Live" onclick="setStreamMatch({{ match.id }})">
+                            📡 Transmitir
+                        </button>
+                        <button class="btn btn-secondary btn-lg" title="Inverter Lado na Stream" onclick="toggleStreamInvert()">
+                            ⇄ Inverter
+                        </button>
+                    </div>
                     {% endif %}
                 </div>
                 {% endif %}
@@ -235,16 +254,47 @@
             </div>
             <div class="modal-error" id="modal-error" style="display:none;"></div>
         </div>
-        <div class="modal-footer">
+        <div class="modal-footer" style="display: flex; gap: 0.5rem;">
             <button class="btn btn-ghost" onclick="closeScoreModal()" id="modal-cancel-btn">Cancelar</button>
-            <button class="btn btn-primary" onclick="submitScore()" id="modal-submit-btn">
-                <span class="btn-icon">✓</span> Confirmar Resultado
+            <button class="btn btn-secondary" onclick="updateLiveScore()" id="modal-update-btn" style="flex: 1;">
+                📡 Atualizar Stream
+            </button>
+            <button class="btn btn-primary" onclick="submitScore()" id="modal-submit-btn" style="flex: 1;">
+                <span class="btn-icon">✓</span> Finalizar Partida
             </button>
         </div>
     </div>
 </div>
 
 <script>
-    const CSRF_TOKEN = '{{ csrf_token }}';
+    async function setStreamMatch(matchId) {
+        try {
+            const response = await fetch('/tournament/{{ tournament.id }}/set-stream-match/' + matchId + '/');
+            const data = await response.json();
+            if (data.status === 'ok') {
+                alert("Enviado para a Stream!");
+            }
+        } catch (error) {
+            console.error('Erro ao definir partida da stream:', error);
+            alert("Erro ao enviar para stream.");
+        }
+    }
+
+    async function toggleStreamInvert() {
+        try {
+            const response = await fetch('/tournament/{{ tournament.id }}/toggle-stream-invert/');
+            const data = await response.json();
+            if (data.status === 'ok') {
+                alert(data.is_inverted ? "Lados Invertidos na Stream" : "Lados Normais na Stream");
+            }
+        } catch (error) {
+            console.error('Erro ao inverter stream:', error);
+            alert("Erro ao inverter lados.");
+        }
+    }
+
+    window.CSRF_TOKEN = '{{ csrf_token }}';
+    window.tournamentId = {{ tournament.id }};
+</script>
 </script>
 {% endblock %}

@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stream Overlay - {{ tournament.name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@800&family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --blue-side: #00d4ff;
+            --pink-side: #ff2d7c;
+            --bg-dark: rgba(6, 6, 14, 0.95);
+            --border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: transparent;
+            overflow: hidden;
+            width: 100vw;
+            height: 100vh;
+            color: #fff;
+        }
+
+        .overlay-container {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: center;
+            width: 1100px;
+            height: 50px;
+        }
+
+        .player-group {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            width: 470px;
+            height: 45px;
+            background: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            /* Transição em todas as propriedades de movimento e estilo */
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        .name-container { flex: 1; padding: 0 20px; overflow: hidden; }
+        .player-name {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.5rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            display: block;
+            transition: color 0.6s ease;
+        }
+
+        .score-box {
+            width: 65px;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Outfit', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 900;
+            background: rgba(255,255,255,0.05);
+            transition: all 0.6s ease;
+        }
+
+        /* --- ESTADO NORMAL --- */
+        #p1-group { 
+            left: 0; 
+            flex-direction: row; 
+            border-radius: 8px 0 0 8px;
+        }
+        #p1-group .player-name { color: var(--blue-side); text-align: right; }
+        #p1-group .score-box { border-left: 3px solid var(--blue-side); color: var(--blue-side); border-right: none; }
+
+        #p2-group { 
+            left: 630px; 
+            flex-direction: row-reverse; 
+            border-radius: 0 8px 8px 0;
+        }
+        #p2-group .player-name { color: var(--pink-side); text-align: left; }
+        #p2-group .score-box { border-right: 3px solid var(--pink-side); color: var(--pink-side); border-left: none; }
+
+        /* --- ESTADO INVERTIDO --- */
+        .overlay-container.inverted #p1-group { 
+            left: 630px; 
+            flex-direction: row-reverse; 
+            border-radius: 0 8px 8px 0;
+        }
+        .overlay-container.inverted #p1-group .player-name { color: var(--pink-side); text-align: left; }
+        .overlay-container.inverted #p1-group .score-box { border-right: 3px solid var(--pink-side); color: var(--pink-side); border-left: none; }
+
+        .overlay-container.inverted #p2-group { 
+            left: 0; 
+            flex-direction: row; 
+            border-radius: 8px 0 0 8px;
+        }
+        .overlay-container.inverted #p2-group .player-name { color: var(--blue-side); text-align: right; }
+        .overlay-container.inverted #p2-group .score-box { border-left: 3px solid var(--blue-side); color: var(--blue-side); border-right: none; }
+
+        .timer-gap {
+            position: absolute;
+            left: 470px;
+            width: 160px;
+            height: 45px;
+        }
+
+        .match-meta {
+            position: absolute;
+            top: 48px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--blue-side);
+            color: #000;
+            font-size: 0.65rem;
+            font-weight: 900;
+            padding: 2px 12px;
+            border-radius: 0 0 6px 6px;
+            text-transform: uppercase;
+        }
+
+        .round-info {
+            position: absolute;
+            top: 68px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,1);
+            white-space: nowrap;
+        }
+
+        @keyframes scorePop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+        .score-updated { animation: scorePop 0.4s ease; }
+    </style>
+</head>
+<body>
+    <div id="overlay" class="overlay-container">
+        <!-- Jogador 1 -->
+        <div class="player-group" id="p1-group">
+            <div class="name-container">
+                <span class="player-name" id="p1-name">---</span>
+            </div>
+            <div class="score-box">
+                <span id="p1-score">0</span>
+            </div>
+        </div>
+        
+        <div class="timer-gap"></div>
+        
+        <!-- Jogador 2 -->
+        <div class="player-group" id="p2-group">
+            <div class="name-container">
+                <span class="player-name" id="p2-name">---</span>
+            </div>
+            <div class="score-box">
+                <span id="p2-score">0</span>
+            </div>
+        </div>
+
+        <div class="match-meta" id="match-format">FT2</div>
+        <div class="round-info" id="round-name">Conectando...</div>
+    </div>
+
+    <script>
+        const streamDataUrl = "{% url 'stream_data' tournament.id %}";
+        
+        async function updateOverlay() {
+            try {
+                const response = await fetch(streamDataUrl + '?t=' + new Date().getTime());
+                if (!response.ok) return;
+                
+                const data = await response.json();
+                const overlay = document.getElementById('overlay');
+
+                if (!data.active) {
+                    overlay.style.opacity = "0";
+                    return;
+                }
+                overlay.style.opacity = "1";
+
+                if (data.is_inverted) {
+                    overlay.classList.add('inverted');
+                } else {
+                    overlay.classList.remove('inverted');
+                }
+
+                updateElement('p1-name', data.p1_name);
+                updateElement('p2-name', data.p2_name);
+                updateElement('p1-score', data.p1_score, true);
+                updateElement('p2-score', data.p2_score, true);
+                updateElement('match-format', data.format);
+                updateElement('round-name', data.round_name);
+
+            } catch (error) {
+                console.error('Erro overlay:', error);
+            }
+        }
+
+        function updateElement(id, value, animate = false) {
+            const el = document.getElementById(id);
+            if (el && el.textContent !== String(value)) {
+                el.textContent = value;
+                if (animate) {
+                    el.classList.remove('score-updated');
+                    void el.offsetWidth;
+                    el.classList.add('score-updated');
+                }
+            }
+        }
+
+        setInterval(updateOverlay, 2000);
+        updateOverlay();
+    </script>
+</body>
+</html>

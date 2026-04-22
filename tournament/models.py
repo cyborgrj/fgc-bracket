@@ -18,6 +18,8 @@ class Tournament(models.Model):
     name = models.CharField(max_length=200)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='setup')
     format_type = models.CharField(max_length=20, choices=FORMAT_CHOICES, default='mixed')
+    active_stream_match = models.ForeignKey('Match', on_delete=models.SET_NULL, null=True, blank=True, related_name='active_in_tournaments')
+    stream_is_inverted = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
