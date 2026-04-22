@@ -45,6 +45,23 @@
                 </div>
             </div>
 
+            <div class="form-group format-group">
+                <label class="form-label">Seeding (Posicionamento)</label>
+                <div class="radio-options" id="seeding-options">
+                    <label class="radio-label">
+                        <input type="radio" name="seeding_type" value="manual" checked>
+                        <span>Manual (Segue a ordem de entrada dos jogadores)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="seeding_type" value="random">
+                        <span>Aleatório (O sistema embaralha os jogadores)</span>
+                    </label>
+                </div>
+                <p class="form-helper" style="font-size: 0.85rem; color: var(--text-muted); margin-top: 0.5rem;">
+                    * No modo Manual, o primeiro jogador é o Seed 1 (Top Seed), o segundo o Seed 2, e assim por diante.
+                </p>
+            </div>
+
             <div class="jogadores-section">
                 <div class="jogadores-header">
                     <h2 class="jogadores-title">Jogadores</h2>
@@ -53,30 +70,33 @@
                     </div>
                 </div>
 
+                <div class="jogadores-grid-header" id="jogadores-grid-header">
+                    <span class="header-seed">Seed</span>
+                </div>
                 <div class="jogadores-grid" id="jogadores-grid">
                     <div class="player-input-row" data-index="1">
                         <span class="player-number">1</span>
                         <input type="text" name="player_1" class="form-input player-input"
                                placeholder="Nome do Jogador 1" required maxlength="100">
-                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                        <button type="button" class="btn-remove-player" title="Remover" style="visibility:hidden">✕</button>
                     </div>
                     <div class="player-input-row" data-index="2">
                         <span class="player-number">2</span>
                         <input type="text" name="player_2" class="form-input player-input"
                                placeholder="Nome do Jogador 2" required maxlength="100">
-                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                        <button type="button" class="btn-remove-player" title="Remover" style="visibility:hidden">✕</button>
                     </div>
                     <div class="player-input-row" data-index="3">
                         <span class="player-number">3</span>
                         <input type="text" name="player_3" class="form-input player-input"
                                placeholder="Nome do Jogador 3" required maxlength="100">
-                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                        <button type="button" class="btn-remove-player" title="Remover" style="visibility:hidden">✕</button>
                     </div>
                     <div class="player-input-row" data-index="4">
                         <span class="player-number">4</span>
                         <input type="text" name="player_4" class="form-input player-input"
                                placeholder="Nome do Jogador 4" required maxlength="100">
-                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                        <button type="button" class="btn-remove-player" title="Remover" style="visibility:hidden">✕</button>
                     </div>
                 </div>
 

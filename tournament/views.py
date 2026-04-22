@@ -60,8 +60,10 @@ def create_tournament(request):
         for pname in player_names:
             Player.objects.create(name=pname, tournament=tournament)
 
-        # Generate brackets immediately
-        generate_bracket(tournament)
+        # Create bracket
+        seeding_type = request.POST.get('seeding_type', 'manual')
+        randomize = (seeding_type == 'random')
+        generate_bracket(tournament, randomize_seeding=randomize)
 
         return redirect('tournament_detail', tournament_id=tournament.id)
 

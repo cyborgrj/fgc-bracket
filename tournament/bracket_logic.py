@@ -45,9 +45,10 @@ def generate_seeded_positions(size):
     return result
 
 
-def generate_bracket(tournament):
+def generate_bracket(tournament, randomize_seeding=True):
     """
-    Generate a complete double elimination bracket for the tournament.
+    Main entry point for generating the entire double-elimination bracket.
+    randomize_seeding: if True, shuffles players. If False, keeps order as created.
     """
     players = list(tournament.players.all())
     num_players = len(players)
@@ -57,8 +58,9 @@ def generate_bracket(tournament):
     if num_players > 32:
         raise ValueError("Máximo de 32 jogadores permitidos")
 
-    # Shuffle for random seeding
-    random.shuffle(players)
+    # Shuffle for random seeding if requested
+    if randomize_seeding:
+        random.shuffle(players)
 
     # Assign seeds
     for i, player in enumerate(players):

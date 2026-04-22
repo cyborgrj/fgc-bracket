@@ -168,13 +168,15 @@ a:hover { color: #33ddff; }
 .form-input:focus { outline: none; border-color: var(--accent-blue); box-shadow: 0 0 0 3px rgba(0, 212, 255, 0.1); }
 .form-input::placeholder { color: var(--text-muted); }
 
-.players-section { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--border-color); }
+.jogadores-section { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 1.5rem; margin-bottom: 2rem; border: 1px solid var(--border-color); }
 .players-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
 .players-title { font-family: var(--font-heading); font-size: 1.2rem; font-weight: 700; }
 .player-counter { font-size: 0.85rem; color: var(--text-secondary); background: var(--bg-card); padding: 0.3rem 0.8rem; border-radius: 20px; }
 .players-grid { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1rem; }
+.jogadores-grid-header { display: flex; align-items: center; gap: 0.75rem; padding: 0.75rem 0; margin-bottom: 0.75rem; border-bottom: 2px solid var(--border-color); font-size: 0.75rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1.5px; }
+.header-seed { width: 45px; text-align: center; }
 .player-input-row { display: flex; align-items: center; gap: 0.75rem; }
-.player-number { width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); border-radius: 50%; font-size: 0.75rem; font-weight: 700; color: var(--text-secondary); flex-shrink: 0; }
+.player-number { width: 45px; height: 35px; display: flex; align-items: center; justify-content: center; background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-sm); font-size: 0.85rem; font-weight: 700; color: var(--accent-blue); flex-shrink: 0; }
 .player-input { flex: 1; }
 .btn-remove-player {
     width: 32px; height: 32px; display: flex; align-items: center; justify-content: center;

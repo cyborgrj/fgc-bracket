@@ -52,7 +52,7 @@ function initPlayerForm() {
             <span class="player-number">${index}</span>
             <input type="text" name="player_${index}" class="form-input player-input"
                    placeholder="Nome do Jogador ${index}" required maxlength="100">
-            <button type="button" class="btn-remove-player" title="Removerr">✕</button>
+            <button type="button" class="btn-remove-player" title="Remover">✕</button>
         `;
 
         grid.appendChild(row);
