@@ -1,0 +1,250 @@
+{% extends "tournament/base.html" %}
+{% load static %}
+
+{% block title %}{{ tournament.name }} — FGC Bracket{% endblock %}
+
+{% block content %}
+<section class="bracket-page" id="bracket-page">
+    <!-- Tournament Header -->
+    <div class="bracket-header">
+        <div class="bracket-header-info">
+            <h1 class="bracket-title">{{ tournament.name }}</h1>
+            <div class="bracket-meta">
+                <span class="meta-badge status-badge-{{ tournament.status }}">
+                    {% if tournament.status == 'setup' %}⚙️ Configuração
+                    {% elif tournament.status == 'in_progress' %}🔥 Em Andamento
+                    {% else %}🏆 Completo
+                    {% endif %}
+                </span>
+                <span class="meta-info">{{ tournament.players.count }} players</span>
+                <span class="meta-info">Double Elimination</span>
+            </div>
+        </div>
+        {% if champion %}
+        <div class="champion-banner" id="champion-banner">
+            <div class="champion-trophy">🏆</div>
+            <div class="champion-info">
+                <span class="champion-label">CAMPEÃO</span>
+                <span class="champion-name">{{ champion.name }}</span>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Bracket Navigation Tabs -->
+    <div class="bracket-tabs" id="bracket-tabs">
+        <button class="bracket-tab active" data-target="winners-section" id="tab-winners">
+            <span class="tab-icon">👑</span> Chave Winners
+        </button>
+        <button class="bracket-tab" data-target="losers-section" id="tab-losers">
+            <span class="tab-icon">💀</span> Chave Losers
+        </button>
+        <button class="bracket-tab" data-target="grand-final-section" id="tab-grandfinal">
+            <span class="tab-icon">⚔️</span> Grande Final
+        </button>
+    </div>
+
+    <!-- Chave Winners -->
+    <div class="bracket-section active" id="winners-section">
+        <h2 class="section-subtitle"><span class="accent">👑 Winners</span> Bracket</h2>
+        <div class="bracket-container bracket-winners">
+            {% for round_num, matches in winners_rounds %}
+            <div class="bracket-round" data-round="{{ round_num }}">
+                <div class="round-header">
+                    {% if forloop.last %}
+                    <span class="round-title">Final da Winners</span>
+                    <span class="round-format">FT{{ matches.0.max_wins }}</span>
+                    {% else %}
+                    <span class="round-title">Round {{ round_num }}</span>
+                    <span class="round-format">FT{{ matches.0.max_wins }}</span>
+                    {% endif %}
+                </div>
+                <div class="round-matches">
+                    {% for match in matches %}
+                    <div class="match-card {% if match.status == 'completed' %}completed{% elif match.status == 'ready' %}ready{% else %}pending{% endif %}"
+                         id="match-{{ match.id }}"
+                         data-match-id="{{ match.id }}"
+                         data-best-of="{{ match.best_of }}"
+                         data-max-wins="{{ match.max_wins }}">
+
+                        <div class="match-label">{{ match.match_label }}</div>
+
+                        <div class="match-player {% if match.winner and match.winner.id == match.player1.id %}winner{% elif match.status == 'completed' and match.player1 %}loser{% endif %}"
+                             data-slot="player1">
+                            <span class="player-seed">{% if match.player1 %}{{ match.player1.seed }}{% endif %}</span>
+                            <span class="player-name">{% if match.player1 %}{{ match.player1.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score">{% if match.player1_score is not None %}{{ match.player1_score }}{% endif %}</span>
+                        </div>
+
+                        <div class="match-vs">VS</div>
+
+                        <div class="match-player {% if match.winner and match.winner.id == match.player2.id %}winner{% elif match.status == 'completed' and match.player2 %}loser{% endif %}"
+                             data-slot="player2">
+                            <span class="player-seed">{% if match.player2 %}{{ match.player2.seed }}{% endif %}</span>
+                            <span class="player-name">{% if match.player2 %}{{ match.player2.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score">{% if match.player2_score is not None %}{{ match.player2_score }}{% endif %}</span>
+                        </div>
+
+                        {% if match.status == 'ready' %}
+                        <button class="btn btn-accent btn-report" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
+                            Informar Placar
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Chave Losers -->
+    <div class="bracket-section" id="losers-section">
+        <h2 class="section-subtitle"><span class="losers-accent">💀 Losers</span> Bracket</h2>
+        <div class="bracket-container bracket-losers">
+            {% for round_num, matches in losers_rounds %}
+            <div class="bracket-round" data-round="{{ round_num }}">
+                <div class="round-header losers-header">
+                    {% if forloop.last %}
+                    <span class="round-title">Final da Losers</span>
+                    <span class="round-format">FT{{ matches.0.max_wins }}</span>
+                    {% else %}
+                    <span class="round-title">Losers R{{ round_num }}</span>
+                    <span class="round-format">FT{{ matches.0.max_wins }}</span>
+                    {% endif %}
+                </div>
+                <div class="round-matches">
+                    {% for match in matches %}
+                    <div class="match-card losers-match {% if match.status == 'completed' %}completed{% elif match.status == 'ready' %}ready{% else %}pending{% endif %}"
+                         id="match-{{ match.id }}"
+                         data-match-id="{{ match.id }}"
+                         data-best-of="{{ match.best_of }}"
+                         data-max-wins="{{ match.max_wins }}">
+
+                        <div class="match-label">{{ match.match_label }}</div>
+
+                        <div class="match-player {% if match.winner and match.winner.id == match.player1.id %}winner{% elif match.status == 'completed' and match.player1 %}loser{% endif %}"
+                             data-slot="player1">
+                            <span class="player-seed">{% if match.player1 %}{{ match.player1.seed }}{% endif %}</span>
+                            <span class="player-name">{% if match.player1 %}{{ match.player1.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score">{% if match.player1_score is not None %}{{ match.player1_score }}{% endif %}</span>
+                        </div>
+
+                        <div class="match-vs">VS</div>
+
+                        <div class="match-player {% if match.winner and match.winner.id == match.player2.id %}winner{% elif match.status == 'completed' and match.player2 %}loser{% endif %}"
+                             data-slot="player2">
+                            <span class="player-seed">{% if match.player2 %}{{ match.player2.seed }}{% endif %}</span>
+                            <span class="player-name">{% if match.player2 %}{{ match.player2.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score">{% if match.player2_score is not None %}{{ match.player2_score }}{% endif %}</span>
+                        </div>
+
+                        {% if match.status == 'ready' %}
+                        <button class="btn btn-accent btn-report" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
+                            Informar Placar
+                        </button>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Grande Final -->
+    <div class="bracket-section" id="grand-final-section">
+        <h2 class="section-subtitle"><span class="gf-accent">⚔️ Grand</span> Final</h2>
+        <div class="bracket-container bracket-grand-final">
+            <div class="grand-final-matches">
+                {% for match in grand_final %}
+                {% if not match.is_reset or match.status != 'completed' or match.winner %}
+                <div class="match-card grand-final-match {% if match.is_reset %}reset-match{% endif %} {% if match.status == 'completed' %}completed{% elif match.status == 'ready' %}ready{% else %}pending{% endif %}"
+                     id="match-{{ match.id }}"
+                     data-match-id="{{ match.id }}"
+                     data-best-of="{{ match.best_of }}"
+                     data-max-wins="{{ match.max_wins }}">
+
+                    <div class="match-label gf-label">
+                        {{ match.match_label }}
+                        <span class="round-format">FT{{ match.max_wins }}</span>
+                    </div>
+
+                    {% if match.is_reset and match.status == 'pending' %}
+                    <div class="reset-note">
+                        Only played if the Losers side wins Grande Final
+                    </div>
+                    {% endif %}
+
+                    <div class="gf-players">
+                        <div class="match-player gf-player {% if match.winner and match.winner.id == match.player1.id %}winner{% elif match.status == 'completed' and match.player1 %}loser{% endif %}"
+                             data-slot="player1">
+                            <div class="gf-player-badge">👑 Lado Winners</div>
+                            <span class="player-name">{% if match.player1 %}{{ match.player1.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score gf-score">{% if match.player1_score is not None %}{{ match.player1_score }}{% endif %}</span>
+                        </div>
+
+                        <div class="gf-vs">
+                            <span class="gf-vs-text">VS</span>
+                        </div>
+
+                        <div class="match-player gf-player {% if match.winner and match.winner.id == match.player2.id %}winner{% elif match.status == 'completed' and match.player2 %}loser{% endif %}"
+                             data-slot="player2">
+                            <div class="gf-player-badge losers-badge">💀 Lado Losers</div>
+                            <span class="player-name">{% if match.player2 %}{{ match.player2.name }}{% else %}A Definir{% endif %}</span>
+                            <span class="player-score gf-score">{% if match.player2_score is not None %}{{ match.player2_score }}{% endif %}</span>
+                        </div>
+                    </div>
+
+                    {% if match.status == 'ready' %}
+                    <button class="btn btn-primary btn-lg btn-report-gf" onclick="openScoreModal({{ match.id }}, '{{ match.player1.name|escapejs }}', '{{ match.player2.name|escapejs }}', {{ match.best_of }}, {{ match.max_wins }})" id="report-btn-{{ match.id }}">
+                        ⚔️ Reportar Placar da Grande Final
+                    </button>
+                    {% endif %}
+                </div>
+                {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Score Report Modal -->
+<div class="modal-overlay" id="score-modal" style="display:none;">
+    <div class="modal" id="score-modal-content">
+        <div class="modal-header">
+            <h3 class="modal-title">Informar Placar da Partida</h3>
+            <button class="modal-close" onclick="closeScoreModal()" id="modal-close-btn">✕</button>
+        </div>
+        <div class="modal-body">
+            <div class="modal-match-info">
+                <span class="modal-format" id="modal-format"></span>
+            </div>
+            <div class="modal-score-inputs">
+                <div class="modal-player">
+                    <label class="modal-player-name" id="modal-p1-name"></label>
+                    <div class="score-buttons" id="p1-score-buttons"></div>
+                    <input type="hidden" id="modal-p1-score" value="0">
+                </div>
+                <div class="modal-vs">VS</div>
+                <div class="modal-player">
+                    <label class="modal-player-name" id="modal-p2-name"></label>
+                    <div class="score-buttons" id="p2-score-buttons"></div>
+                    <input type="hidden" id="modal-p2-score" value="0">
+                </div>
+            </div>
+            <div class="modal-error" id="modal-error" style="display:none;"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-ghost" onclick="closeScoreModal()" id="modal-cancel-btn">Cancelar</button>
+            <button class="btn btn-primary" onclick="submitScore()" id="modal-submit-btn">
+                <span class="btn-icon">✓</span> Confirmar Resultado
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const CSRF_TOKEN = '{{ csrf_token }}';
+</script>
+{% endblock %}

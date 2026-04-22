@@ -1,0 +1,102 @@
+{% extends "tournament/base.html" %}
+
+{% block title %}Criar Torneio — FGC Bracket{% endblock %}
+
+{% block content %}
+<section class="create-section" id="create-section">
+    <div class="create-container">
+        <div class="create-header">
+            <h1 class="page-title">Criar <span class="accent">Torneio</span></h1>
+            <p class="page-subtitle">Adicione de 4 a 32 jogadores e gere as chaves</p>
+        </div>
+
+        {% if error %}
+        <div class="alert alert-error" id="form-error">
+            <span class="alert-icon">⚠️</span>
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'create_tournament' %}" class="create-form" id="create-form">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="tournament_name" class="form-label">Nome do Torneio</label>
+                <input type="text" id="tournament_name" name="tournament_name"
+                       class="form-input" placeholder="ex: Lutas de Sábado à Noite"
+                       value="{{ tournament_name|default:'' }}" required maxlength="200">
+            </div>
+
+            <div class="form-group format-group">
+                <label class="form-label">Modo do Torneio</label>
+                <div class="radio-options">
+                    <label class="radio-label">
+                        <input type="radio" name="format_type" value="mixed" checked>
+                        <span>Misto (FT2 iniciais, FT3 nas finais)</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format_type" value="ft2">
+                        <span>Completamente em FT2</span>
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format_type" value="ft3">
+                        <span>Completamente em FT3</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="jogadores-section">
+                <div class="jogadores-header">
+                    <h2 class="jogadores-title">Jogadores</h2>
+                    <div class="player-counter">
+                        <span id="player-count">4</span> / 32 jogadores
+                    </div>
+                </div>
+
+                <div class="jogadores-grid" id="jogadores-grid">
+                    <div class="player-input-row" data-index="1">
+                        <span class="player-number">1</span>
+                        <input type="text" name="player_1" class="form-input player-input"
+                               placeholder="Nome do Jogador 1" required maxlength="100">
+                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                    </div>
+                    <div class="player-input-row" data-index="2">
+                        <span class="player-number">2</span>
+                        <input type="text" name="player_2" class="form-input player-input"
+                               placeholder="Nome do Jogador 2" required maxlength="100">
+                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                    </div>
+                    <div class="player-input-row" data-index="3">
+                        <span class="player-number">3</span>
+                        <input type="text" name="player_3" class="form-input player-input"
+                               placeholder="Nome do Jogador 3" required maxlength="100">
+                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                    </div>
+                    <div class="player-input-row" data-index="4">
+                        <span class="player-number">4</span>
+                        <input type="text" name="player_4" class="form-input player-input"
+                               placeholder="Nome do Jogador 4" required maxlength="100">
+                        <button type="button" class="btn-remove-player" title="Removerr" style="visibility:hidden">✕</button>
+                    </div>
+                </div>
+
+                <div class="jogadores-actions">
+                    <button type="button" class="btn btn-secondary" id="add-player-btn">
+                        <span class="btn-icon">+</span> Adicionar Jogador
+                    </button>
+                    <button type="button" class="btn btn-ghost" id="add-4-jogadores-btn">
+                        + Adicionar 4 Jogadores
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'index' %}" class="btn btn-ghost">Cancelar</a>
+                <button type="submit" class="btn btn-primary btn-lg" id="generate-btn">
+                    <span class="btn-icon">⚔️</span> Gerar Chaves
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+{% endblock %}

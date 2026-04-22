@@ -1,0 +1,67 @@
+{% extends "tournament/base.html" %}
+
+{% block title %}FGC Bracket — Central de Torneios{% endblock %}
+
+{% block content %}
+<section class="hero" id="hero-section">
+    <div class="hero-content">
+        <h1 class="hero-title">
+            <span class="title-line">LUTE</span>
+            <span class="title-line accent-glow">ATÉ O</span>
+            <span class="title-line">TOPO</span>
+        </h1>
+        <p class="hero-subtitle">Chaves de dupla eliminação para torneios de jogos de luta. Defina seus jogadores, gere as chaves e batalhe!</p>
+        <a href="{% url 'create_tournament' %}" class="btn btn-primary btn-lg" id="hero-create-btn">
+            <span class="btn-icon">⚔️</span> Criar Torneio
+        </a>
+    </div>
+    <div class="hero-bg-effects">
+        <div class="floating-shape shape-1"></div>
+        <div class="floating-shape shape-2"></div>
+        <div class="floating-shape shape-3"></div>
+    </div>
+</section>
+
+{% if tournaments %}
+<section class="tournaments-section" id="tournaments-list">
+    <h2 class="section-title">Seus Torneios</h2>
+    <div class="tournament-grid">
+        {% for t in tournaments %}
+        <div class="tournament-card" id="tournament-card-{{ t.id }}">
+            <div class="card-status-bar status-{{ t.status }}"></div>
+            <div class="card-body">
+                <h3 class="card-title">{{ t.name }}</h3>
+                <div class="card-meta">
+                    <span class="meta-badge status-badge-{{ t.status }}">
+                        {% if t.status == 'setup' %}⚙️ Configuração
+                        {% elif t.status == 'in_progress' %}🔥 Em Andamento
+                        {% else %}🏆 Concluído
+                        {% endif %}
+                    </span>
+                    <span class="meta-info">{{ t.jogadores.count }} jogadores</span>
+                    <span class="meta-info">{{ t.created_at|date:"M d, Y" }}</span>
+                </div>
+                <div class="card-actions">
+                    <a href="{% url 'tournament_detail' t.id %}" class="btn btn-secondary" id="view-tournament-{{ t.id }}">
+                        {% if t.status == 'completed' %}Ver Resultados{% else %}Gerenciar Chave{% endif %}
+                    </a>
+                    <form method="post" action="{% url 'delete_tournament' t.id %}" class="inline-form"
+                          onsubmit="return confirm('Excluir torneio \'{{ t.name }}\'? Isso não pode ser desfeito.');">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger btn-sm" id="delete-tournament-{{ t.id }}">🗑️</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% else %}
+<section class="empty-state" id="empty-state">
+    <div class="empty-icon">🎮</div>
+    <h2>Nenhum torneio ainda</h2>
+    <p>Crie seu primeiro torneio de jogo de luta e que comecem as batalhas!</p>
+    <a href="{% url 'create_tournament' %}" class="btn btn-primary" id="empty-create-btn">Criar Torneio</a>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,38 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Gerenciador de Chaves de Torneio FGC — Torneios de Jogos de Luta com Dupla Eliminação">
+    <title>{% block title %}FGC Bracket{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'tournament/css/style.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar" id="main-nav">
+        <a href="{% url 'index' %}" class="nav-brand">
+            <span class="brand-icon">⚔️</span>
+            <span class="brand-text">FGC <span class="accent">Bracket</span></span>
+        </a>
+        <div class="nav-links">
+            <a href="{% url 'index' %}" class="nav-link" id="nav-home">Torneios</a>
+            <a href="{% url 'create_tournament' %}" class="nav-link nav-link-cta" id="nav-create">+ Novo Torneio</a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 FGC Bracket — Eduardo Rossini (CyborgRJ) 🎮</p>
+    </footer>
+
+    <script src="{% static 'tournament/js/app.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
