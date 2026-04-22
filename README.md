@@ -70,4 +70,4 @@ Siga os passos abaixo para instalar e rodar o FGC Bracket na sua máquina.
 
 ---
 
-_Desenvolvido com foco na cena de Fighting Games do Brasil._ 🎮🔥
+_Desenvolvido com foco na cena de Fighting Games do Brasil, por Eduardo Rossini (CyborgRJ)._ 🎮🔥
